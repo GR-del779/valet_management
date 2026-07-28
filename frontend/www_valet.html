@@ -1,0 +1,19 @@
+<!-- valet_parking/valet_parking/www/valet.html
+     Replace your existing 350-line file with this. All markup/logic now
+     lives in frontend/src/**; this just mounts the built bundle. -->
+{% raw %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+	<meta name="theme-color" content="#1a1d27" />
+	<title>Valet Attendant</title>
+	{{ include_style("valet_parking/frontend/assets/index.css") }}
+</head>
+<body>
+	<div id="app"></div>
+	{{ include_script("valet_parking/frontend/assets/index.js") }}
+</body>
+</html>
+{% endraw %}

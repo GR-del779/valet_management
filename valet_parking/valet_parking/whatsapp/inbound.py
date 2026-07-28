@@ -65,74 +65,50 @@ def handle_retrieval_button(doc, **kwargs):
 def _create_or_claim_ticket(phone, name, msg_doc_name, token_hint, whatsapp_account=None):
     """
     Smart ticket handling with Key Tag support:
-    1. If token_hint matches a Key Tag (e.g. KT-007):
-       a. Tag is Available → create a new ticket linked to this tag
-       b. Tag is In Use, ticket has no customer_phone → claim the existing ticket
-       c. Tag is In Use, ticket has customer_phone → tell them it's already in use
-    2. If token_hint matches an unclaimed ticket (legacy token) → claim it
-    3. If phone already has an active ticket → remind them
-    4. Otherwise → create a new ticket (no tag, random token)
+    1. Check Key Tag -> claim or notify
+    2. Check legacy token -> claim
+    3. Check active ticket for phone -> notify
+    4. Otherwise -> create new ticket
     """
-
-    # ── Step 1: Check if token_hint matches a Key Tag ──────────────────────
     if token_hint and frappe.db.exists("Key Tag", token_hint):
-        tag = frappe.get_doc("Key Tag", token_hint)
-
-        if tag.status == "Available":
-            ticket = frappe.get_doc({
-                "doctype": "Parking Ticket",
-                "key_tag": tag.name,
-                "customer_phone": phone,
-                "customer_name": name,
-                "whatsapp_message_id": msg_doc_name,
-            })
-            ticket.insert(ignore_permissions=True)
-            frappe.db.commit()
-
-            _send_message(phone,
-                f"Your valet request has been received!\n\n"
-                f"Tag: *{tag.tag_number}*\n"
-                f"Status: Awaiting Parking\n\n"
-                f"You will get a WhatsApp message once your vehicle is parked.",
-                whatsapp_account=whatsapp_account)
+        if _handle_key_tag_claim(token_hint, phone, name, msg_doc_name, whatsapp_account):
             return
 
-        elif tag.status == "In Use" and tag.current_ticket:
-            ticket = frappe.get_doc("Parking Ticket", tag.current_ticket)
+    if token_hint and _claim_legacy_token(token_hint, phone, name, msg_doc_name, whatsapp_account):
+        return
 
-            if not ticket.customer_phone:
-                ticket.customer_phone = phone
-                ticket.customer_name = name
-                ticket.whatsapp_message_id = msg_doc_name
-                ticket.save(ignore_permissions=True)
-                frappe.db.commit()
+    if _check_active_ticket(phone, whatsapp_account):
+        return
 
-                _send_message(phone,
-                    f"Your valet request has been received!\n\n"
-                    f"Tag: *{tag.tag_number}*\n"
-                    f"Status: {ticket.status}\n\n"
-                    f"You will get a WhatsApp message once your vehicle is parked.",
-                    whatsapp_account=whatsapp_account)
-            else:
-                _send_message(phone,
-                    f"Tag *{tag.tag_number}* is currently in use. "
-                    f"Please check with the valet desk.",
-                    whatsapp_account=whatsapp_account)
-            return
+    _create_new_ticket(phone, name, msg_doc_name, whatsapp_account)
 
-    # ── Step 2: Legacy — check if token_hint matches an unclaimed ticket ────
-    if token_hint:
-        unclaimed = frappe.db.get_value(
-            "Parking Ticket",
-            {
-                "token_number": token_hint,
-                "customer_phone": ["in", ["", None]],
-                "status": ["not in", ["Delivered"]],
-            },
-            "name"
-        )
-        if unclaimed:
-            ticket = frappe.get_doc("Parking Ticket", unclaimed)
+
+def _handle_key_tag_claim(token_hint, phone, name, msg_doc_name, whatsapp_account):
+    tag = frappe.get_doc("Key Tag", token_hint)
+
+    if tag.status == "Available":
+        ticket = frappe.get_doc({
+            "doctype": "Parking Ticket",
+            "key_tag": tag.name,
+            "customer_phone": phone,
+            "customer_name": name,
+            "whatsapp_message_id": msg_doc_name,
+        })
+        ticket.insert(ignore_permissions=True)
+        frappe.db.commit()
+
+        _send_message(phone,
+            f"Your valet request has been received!\n\n"
+            f"Tag: *{tag.tag_number}*\n"
+            f"Status: Awaiting Parking\n\n"
+            f"You will get a WhatsApp message once your vehicle is parked.",
+            whatsapp_account=whatsapp_account)
+        return True
+
+    elif tag.status == "In Use" and tag.current_ticket:
+        ticket = frappe.get_doc("Parking Ticket", tag.current_ticket)
+
+        if not ticket.customer_phone:
             ticket.customer_phone = phone
             ticket.customer_name = name
             ticket.whatsapp_message_id = msg_doc_name
@@ -141,13 +117,49 @@ def _create_or_claim_ticket(phone, name, msg_doc_name, token_hint, whatsapp_acco
 
             _send_message(phone,
                 f"Your valet request has been received!\n\n"
-                f"Token: *{ticket.token_number}*\n"
-                f"Status: Awaiting Parking\n\n"
+                f"Tag: *{tag.tag_number}*\n"
+                f"Status: {ticket.status}\n\n"
                 f"You will get a WhatsApp message once your vehicle is parked.",
                 whatsapp_account=whatsapp_account)
-            return
+        else:
+            _send_message(phone,
+                f"Tag *{tag.tag_number}* is currently in use. "
+                f"Please check with the valet desk.",
+                whatsapp_account=whatsapp_account)
+        return True
 
-    # ── Step 3: Check if this phone already has an active ticket ────────────
+    return False
+
+
+def _claim_legacy_token(token_hint, phone, name, msg_doc_name, whatsapp_account):
+    unclaimed = frappe.db.get_value(
+        "Parking Ticket",
+        {
+            "token_number": token_hint,
+            "customer_phone": ["in", ["", None]],
+            "status": ["not in", ["Delivered"]],
+        },
+        "name"
+    )
+    if unclaimed:
+        ticket = frappe.get_doc("Parking Ticket", unclaimed)
+        ticket.customer_phone = phone
+        ticket.customer_name = name
+        ticket.whatsapp_message_id = msg_doc_name
+        ticket.save(ignore_permissions=True)
+        frappe.db.commit()
+
+        _send_message(phone,
+            f"Your valet request has been received!\n\n"
+            f"Token: *{ticket.token_number}*\n"
+            f"Status: Awaiting Parking\n\n"
+            f"You will get a WhatsApp message once your vehicle is parked.",
+            whatsapp_account=whatsapp_account)
+        return True
+    return False
+
+
+def _check_active_ticket(phone, whatsapp_account):
     existing = frappe.db.get_value(
         "Parking Ticket",
         {"customer_phone": phone, "status": ["not in", ["Delivered"]]},
@@ -159,9 +171,11 @@ def _create_or_claim_ticket(phone, name, msg_doc_name, token_hint, whatsapp_acco
             f"You already have an active ticket *{ticket.token_number}* "
             f"(Status: {ticket.status}). Please wait for your vehicle.",
             whatsapp_account=whatsapp_account)
-        return
+        return True
+    return False
 
-    # ── Step 4: Create a brand new ticket (no key tag, random token) ────────
+
+def _create_new_ticket(phone, name, msg_doc_name, whatsapp_account):
     ticket = frappe.get_doc({
         "doctype": "Parking Ticket",
         "customer_phone": phone,
@@ -225,5 +239,8 @@ def _send_message(phone, text, whatsapp_account=None):
         msg.flags.ignore_chatbot = True   # prevent chatbot processing loop
         msg.insert(ignore_permissions=True)
         frappe.db.commit()
-    except Exception as e:
-        frappe.log_error(title="WhatsApp Send Error", message=str(e))
+    except Exception:
+        frappe.log_error(
+            title=f"WhatsApp Send Error ({phone})",
+            message=frappe.get_traceback()
+        )

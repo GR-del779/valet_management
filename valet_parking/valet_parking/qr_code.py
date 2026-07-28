@@ -81,9 +81,13 @@ def bulk_create_key_tags(count=50, prefix="KT"):
     created = []
     skipped = []
 
-    for i in range(1, count + 1):
-        tag_number = f"{prefix}-{i:03d}"
-        if frappe.db.exists("Key Tag", tag_number):
+    target_tags = [f"{prefix}-{i:03d}" for i in range(1, count + 1)]
+    existing_tags = set(
+        frappe.db.get_all("Key Tag", filters={"tag_number": ["in", target_tags]}, pluck="tag_number")
+    )
+
+    for tag_number in target_tags:
+        if tag_number in existing_tags:
             skipped.append(tag_number)
             continue
 

@@ -1,0 +1,45 @@
+[
+	{
+		"doctype": "Custom Field",
+		"dt": "Lead",
+		"fieldname": "valet_visit_count",
+		"fieldtype": "Int",
+		"insert_after": "source",
+		"label": "Valet Visit Count",
+		"read_only": 1,
+		"default": "0",
+		"description": "Number of valet parking visits by this customer",
+		"name": "Lead-valet_visit_count"
+	},
+	{
+		"doctype": "Custom Field",
+		"dt": "Lead",
+		"fieldname": "first_valet_visit",
+		"fieldtype": "Datetime",
+		"insert_after": "valet_visit_count",
+		"label": "First Valet Visit",
+		"read_only": 1,
+		"name": "Lead-first_valet_visit"
+	},
+	{
+		"doctype": "Custom Field",
+		"dt": "Lead",
+		"fieldname": "last_valet_visit",
+		"fieldtype": "Datetime",
+		"insert_after": "first_valet_visit",
+		"label": "Last Valet Visit",
+		"read_only": 1,
+		"name": "Lead-last_valet_visit"
+	},
+	{
+		"doctype": "Custom Field",
+		"dt": "Parking Ticket",
+		"fieldname": "crm_lead",
+		"fieldtype": "Link",
+		"insert_after": "customer_name",
+		"label": "Lead",
+		"options": "Lead",
+		"read_only": 1,
+		"name": "Parking Ticket-crm_lead"
+	}
+]

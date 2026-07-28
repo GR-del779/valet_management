@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Dark theme token overrides ───────────────────────────────────────────────
+   frappe-ui's preset defines these under [data-theme=dark] (set on <body>).
+   We remap the values to the app's exact dark palette for visual consistency. */
+:root,
+[data-theme="dark"] {
+  /* Modal/card surfaces */
+  --surface-modal:   #1a1d27;   /* match app's surface */
+  --surface-white:   #1a1d27;
+
+  /* Elevated / subtle surfaces */
+  --surface-gray-2:  #242736;   /* match surface2 */
+  --surface-gray-3:  #2e3248;
+  --surface-gray-4:  #363b54;
+  --surface-gray-5:  #404561;
+  --surface-gray-6:  #4a5070;
+  --surface-gray-7:  #555c7c;
+
+  /* Primary text → near-white */
+  --ink-gray-9:      #f1f5f9;
+  --ink-gray-8:      #e2e8f0;
+  --ink-gray-7:      #cbd5e1;
+  --ink-gray-6:      #94a3b8;
+  --ink-gray-5:      #64748b;
+  --ink-gray-4:      #64748b;
+
+  /* Borders */
+  --outline-gray-2:  #2e3248;   /* match app's border */
+  --outline-gray-3:  #404561;
+}
+
+html, body, #app {
+	height: 100%;
+	overflow: hidden;
+}
+
+/* ── Dialog panel override ────────────────────────────────────────────────────
+   reka-ui renders DialogContent with role="dialog" (confirmed in DialogContentImpl.js).
+   Force a plain white card with dark readable text regardless of theme tokens. */
+[role="dialog"] {
+  background-color: #ffffff !important;
+  color: #111827 !important;
+  border-radius: 16px !important;
+}
+
+[role="dialog"] * {
+  color: #111827;
+}
+
+[role="dialog"] h1,
+[role="dialog"] h2,
+[role="dialog"] h3 {
+  color: #111827 !important;
+}
+
+/* ── Login submit button ──────────────────────────────────────────────────────
+   Targeted via explicit class added to the Button in Login.vue. */
+.login-submit-btn {
+  background-color: #6c63ff !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+}
+
+.login-submit-btn * {
+  color: #ffffff !important;
+}

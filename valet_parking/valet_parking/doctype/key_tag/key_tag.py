@@ -1,5 +1,7 @@
+import base64
 import frappe
 from frappe.model.document import Document
+from valet_parking.valet_parking.qr_code import _build_deeplink, _generate_qr_image
 
 
 class KeyTag(Document):
@@ -9,6 +11,37 @@ class KeyTag(Document):
 		if self.has_value_changed("status") and self.status == "In Use":
 			if self.get_db_value("status") == "In Use":
 				frappe.throw(f"Key Tag {self.tag_number} is already in use.")
+
+	def after_insert(self):
+		"""Automatically generate and attach QR code on creation."""
+		self.generate_qr_code()
+
+	def generate_qr_code(self):
+		"""Helper to build deep link and attach QR code PNG file."""
+		if self.qr_image:
+			return
+
+		deeplink = _build_deeplink(self.tag_number)
+		img_bytes = _generate_qr_image(deeplink)
+
+		# Save as a Frappe File attachment
+		filename = f"qr_{self.tag_number}.png"
+		file_doc = frappe.get_doc({
+			"doctype": "File",
+			"file_name": filename,
+			"content": base64.b64encode(img_bytes).decode("utf-8"),
+			"decode": True,
+			"is_private": 0,
+		})
+		file_doc.insert(ignore_permissions=True)
+
+		# Store URLs directly on the document (in memory and in database)
+		self.qr_image = file_doc.file_url
+		self.qr_deeplink = deeplink
+		self.db_set({
+			"qr_image": file_doc.file_url,
+			"qr_deeplink": deeplink,
+		})
 
 	def mark_in_use(self, ticket_name):
 		"""Assign this key tag to a parking ticket."""
@@ -26,3 +59,4 @@ class KeyTag(Document):
 		self.status = "Available"
 		self.current_ticket = None
 		self.save(ignore_permissions=True)
+
