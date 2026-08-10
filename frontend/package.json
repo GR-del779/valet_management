@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build --base=/assets/valet_parking/frontend/ --emptyOutDir"
+    "build": "vite build"
   },
   "dependencies": {
     "frappe-ui": "^0.1.71",
