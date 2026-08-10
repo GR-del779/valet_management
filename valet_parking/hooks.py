@@ -55,12 +55,12 @@ doc_events = {
 	# WhatsApp Message inbound is handled by frappe_whatsapp_chatbot flows.
 }
 
-exempt_from_csrf_checks = [
-	"valet_parking.valet_parking.api.api.update_ticket_status",
-	# get_dashboard_counts removed: PWA now sends X-Frappe-CSRF-Token via boot dict injection
-	# get_tickets removed: same
-	# get_ticket removed: same
-]
+# exempt_from_csrf_checks was needed when the PWA sent no CSRF token.
+# Removed after migrating to the frappe-ui vite plugin (jinjaBootData +
+# context.boot in valet.py), which injects window.csrf_token via the
+# standard boot dict so frappeRequest sends X-Frappe-CSRF-Token on every call.
+# Verified: all four endpoints (get_dashboard_counts, get_tickets, get_ticket,
+# update_ticket_status) return 200 with the token present. — 2026-08-10
 
 # Each item in the list will be shown as an app in the apps page
 # add_to_apps_screen = [
