@@ -57,9 +57,9 @@ doc_events = {
 
 exempt_from_csrf_checks = [
 	"valet_parking.valet_parking.api.api.update_ticket_status",
-	"valet_parking.valet_parking.api.api.get_tickets",
 	"valet_parking.valet_parking.api.api.get_ticket",
 	# get_dashboard_counts removed: PWA now sends X-Frappe-CSRF-Token via boot dict injection
+	# get_tickets removed: same
 ]
 
 # Each item in the list will be shown as an app in the apps page
