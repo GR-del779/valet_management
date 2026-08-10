@@ -1,21 +1,29 @@
 import frappe
 import qrcode
 import io
+import re
 import base64
+import requests
 from urllib.parse import quote
+from valet_parking.valet_parking.whatsapp_utils import get_whatsapp_display_number
 
+def _get_whatsapp_number():
+    settings = frappe.get_single("Valet Settings")
+    number = settings.whatsapp_number
+    if not number:
+        if not settings.whatsapp_account:
+            frappe.throw("Please configure a WhatsApp Account in Valet Settings.")
+        number = get_whatsapp_display_number(settings.whatsapp_account)
+        frappe.db.set_single_value("Valet Settings", "whatsapp_number", number)
+    return number
 
-# ── Helpers ──────────────────────────────────────────────────────
 
 def _build_deeplink(token):
     """Build a WhatsApp deeplink URL for the given token string."""
-    settings = frappe.get_single("Valet Settings")
-    wa_number = (settings.whatsapp_number or "").lstrip("+").replace(" ", "")
+    wa_number = _get_whatsapp_number()
     message = f"PARK {token}"
     encoded_msg = quote(message)
-    if wa_number:
-        return f"https://wa.me/{wa_number}?text={encoded_msg}"
-    return f"https://wa.me/?text={encoded_msg}"
+    return f"https://wa.me/{wa_number}?text={encoded_msg}"
 
 
 def _generate_qr_image(data_url):

@@ -36,14 +36,41 @@ export function updateTicketStatus(ticketName, newStatus, extra = {}) {
 	});
 }
 
-// Replaces your startPoll() setInterval — call once from Dashboard.vue's onMounted
+// 60-second fallback safety-net poll (kept intentionally even though socket.io
+// is the primary update mechanism). This catches any events that may have been
+// missed during a socket reconnect gap, and still drives the notification
+// callback for new retrieval requests detected during poll ticks.
 export function pollDashboard(onNewRetrieval) {
-	const prevRetrieval = counts["Retrieval Requested"] || 0;
+	let prevRetrieval = counts["Retrieval Requested"] || 0;
 	return setInterval(async () => {
 		await countsResource.fetch();
 		const next = counts["Retrieval Requested"] || 0;
 		if (next > prevRetrieval && onNewRetrieval) {
 			onNewRetrieval(next - prevRetrieval);
 		}
-	}, 15000);
+		prevRetrieval = next;
+	}, 60000);
+}
+
+
+export const verifyPinResource = createResource({
+	url: "valet_parking.valet_parking.api.api.verify_pin_and_deliver",
+});
+
+export function verifyPinAndDeliver(ticketName, enteredPin) {
+	return verifyPinResource.submit({
+		ticket_name: ticketName,
+		entered_pin: enteredPin,
+	});
+}
+
+
+export const reparkResource = createResource({
+	url: "valet_parking.valet_parking.api.api.repark_ticket",
+});
+
+export function reparkTicket(ticketName) {
+	return reparkResource.submit({
+		ticket_name: ticketName,
+	});
 }

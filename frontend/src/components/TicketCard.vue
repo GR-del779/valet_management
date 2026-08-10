@@ -48,6 +48,7 @@ const BADGE_CLASS = {
 	Parked: "bg-green-500/15 text-green-500",
 	"Retrieval Requested": "bg-red-500/15 text-red-500 animate-pulse",
 	"On The Way": "bg-blue-500/15 text-blue-500",
+	"Vehicle Ready": "bg-purple-500/15 text-purple-400",
 	Delivered: "bg-gray-500/15 text-gray-400",
 };
 const DOTS = {
@@ -55,12 +56,13 @@ const DOTS = {
 	Parked: "🟢",
 	"Retrieval Requested": "🔴",
 	"On The Way": "🔵",
+	"Vehicle Ready": "🟣",
 	Delivered: "⚪",
 };
 const ACTIONS = {
 	"Awaiting Parking": { status: "Parked", label: "Mark Parked", icon: "✅" },
 	"Retrieval Requested": { status: "On The Way", label: "On The Way", icon: "🚗" },
-	"On The Way": { status: "Delivered", label: "Delivered", icon: "🏁" },
+	"On The Way": { status: "Vehicle Ready", label: "Vehicle Ready", icon: "🔔" },
 };
 
 const badgeClass = computed(() => BADGE_CLASS[props.ticket.status] || "");

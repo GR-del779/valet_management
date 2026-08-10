@@ -16,7 +16,7 @@ export default defineConfig({
 		port: 8080,
 		proxy: {
 			"^/(app|login|api|assets|files|private)": {
-				target: "http://park.local:8000",
+				target: "http://127.0.0.1:8000",
 				ws: true,
 				changeOrigin: true,
 				router: (req) => {

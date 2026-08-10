@@ -5,7 +5,7 @@ import frappe
 @frappe.whitelist()
 def get_dashboard_counts():
 	"""Return ticket counts per status for the PWA dashboard."""
-	statuses = ["Awaiting Parking", "Parked", "Retrieval Requested", "On The Way"]
+	statuses = ["Awaiting Parking", "Parked", "Retrieval Requested", "On The Way", "Vehicle Ready"]
 	counts = {s: 0 for s in statuses}
 
 	rows = frappe.db.sql(
@@ -51,6 +51,8 @@ def get_tickets(status=None, search=None, limit=50):
 		"drop_off_time",
 		"parked_time",
 		"retrieval_requested_time",
+		"on_the_way_time",
+		"vehicle_ready_time",
 		"assigned_attendant",
 	]
 
@@ -102,7 +104,7 @@ def update_ticket_status(
 		"Awaiting Parking": "Parked",
 		"Parked": "Retrieval Requested",
 		"Retrieval Requested": "On The Way",
-		"On The Way": "Delivered",
+		"On The Way": "Vehicle Ready",
 	}
 
 	ticket = frappe.get_doc("Parking Ticket", ticket_name)
@@ -204,3 +206,37 @@ def create_bulk_key_tags(number_of_key_tags, key_tag_series):
 		"created": created,
 		"skipped": skipped,
 	}
+
+
+@frappe.whitelist(methods=["POST"])
+def verify_pin_and_deliver(ticket_name, entered_pin):
+	"""
+	Verify the 4-digit retrieval PIN and, if correct, mark the ticket as Delivered.
+	On mismatch, throws an error — unlimited retries allowed, PIN is never revealed.
+	"""
+	ticket = frappe.get_doc("Parking Ticket", ticket_name)
+
+	if str(entered_pin).strip() != str(ticket.retrieval_pin or "").strip():
+		frappe.throw("Incorrect PIN. Please try again.")
+
+	ticket.status = "Delivered"
+	ticket.save(ignore_permissions=True)
+
+	return {"success": True, "status": ticket.status}
+
+
+@frappe.whitelist(methods=["POST"])
+def repark_ticket(ticket_name):
+	"""
+	Move a 'Vehicle Ready' ticket back to 'Parked' and send the reparked WhatsApp message.
+	"""
+	from valet_parking.valet_parking.whatsapp.outbound import send_reparked_message
+
+	ticket = frappe.get_doc("Parking Ticket", ticket_name)
+	ticket.status = "Parked"
+	ticket.save(ignore_permissions=True)
+
+	settings = frappe.get_single("Valet Settings")
+	send_reparked_message(ticket, settings)
+
+	return {"success": True, "status": ticket.status}
