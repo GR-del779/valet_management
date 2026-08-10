@@ -59,7 +59,7 @@ exempt_from_csrf_checks = [
 	"valet_parking.valet_parking.api.api.update_ticket_status",
 	"valet_parking.valet_parking.api.api.get_tickets",
 	"valet_parking.valet_parking.api.api.get_ticket",
-	"valet_parking.valet_parking.api.api.get_dashboard_counts",
+	# get_dashboard_counts removed: PWA now sends X-Frappe-CSRF-Token via boot dict injection
 ]
 
 # Each item in the list will be shown as an app in the apps page
