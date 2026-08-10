@@ -49,9 +49,10 @@ doc_events = {
 			"valet_parking.valet_parking.crm_integration.on_parking_ticket_crm_sync",
 		],
 	},
-	# WhatsApp Message inbound is handled by frappe_whatsapp_chatbot Keyword Reply scripts:
-	#   - "PARK" keyword  → valet_parking.valet_parking.whatsapp.inbound.handle_park_keyword
-	#   - button reply    → valet_parking.valet_parking.whatsapp.inbound.handle_retrieval_button
+	"Key Tag": {
+		"validate": "valet_parking.valet_parking.doctype.key_tag.key_tag.validate_customer_key_tag_uniqueness",
+	},
+	# WhatsApp Message inbound is handled by frappe_whatsapp_chatbot flows.
 }
 
 exempt_from_csrf_checks = [

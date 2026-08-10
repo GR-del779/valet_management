@@ -85,7 +85,6 @@
 			@updated="refresh"
 			@show-qr="openQR"
 		/>
-		<QRModal v-model="qrOpen" :ticket-name="qrTicketName" />
 	</div>
 </template>
 
@@ -95,7 +94,6 @@ import { useRouter } from "vue-router";
 import StatsBar from "../components/StatsBar.vue";
 import TicketCard from "../components/TicketCard.vue";
 import TicketDetailModal from "../components/TicketDetailModal.vue";
-import QRModal from "../components/QRModal.vue";
 import { doLogout } from "../data/session";
 import { counts, countsResource, ticketsResource, updateTicketStatus, pollDashboard } from "../data/tickets";
 import socket from "../socket";

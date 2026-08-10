@@ -77,8 +77,12 @@
 
 				<!-- Actions pinned to bottom of the card -->
 				<div class="px-5 pb-5 pt-3 border-t border-border flex gap-2 w-full">
-					<Button class="flex-1 border border-border text-white hover:bg-surface2" @click="show = false">Cancel</Button>
-					<Button class="flex-1 border border-border text-white hover:bg-surface2" @click="$emit('show-qr', ticket.name)">📱 QR</Button>
+					<Button
+						class="flex-1 border border-border text-white hover:bg-surface2"
+						@click="show = false"
+					>
+						Cancel
+					</Button>
 
 					<!-- Vehicle Ready: show Repark + Handover -->
 					<template v-if="ticket.status === 'Vehicle Ready'">
@@ -89,9 +93,10 @@
 						>
 							🔄 Repark
 						</Button>
+
 						<Button
 							variant="solid"
-							class="flex-1 bg-accent text-white hover:bg-accent/90 font-semibold"
+							class="flex-1 !bg-accent !text-white !border-border hover:!bg-accent/90 hover:!text-white"
 							@click="openPinEntry"
 						>
 							🤝 Handover
@@ -102,7 +107,7 @@
 					<Button
 						v-else-if="nextAction"
 						variant="solid"
-						class="flex-1 bg-accent text-white hover:bg-accent/90 font-semibold"
+						class="flex-1 !bg-accent !text-white !border-border hover:!bg-accent/90 hover:!text-white"
 						:loading="updating"
 						@click="advance"
 					>

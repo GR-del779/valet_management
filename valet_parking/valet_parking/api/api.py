@@ -134,7 +134,7 @@ def update_ticket_status(
 
 
 @frappe.whitelist()
-def create_bulk_key_tags(number_of_key_tags, key_tag_series):
+def create_bulk_key_tags(number_of_key_tags, key_tag_series, customer=None):
 	"""
 	Whitelisted method to generate key tags in bulk.
 	1. Finds the current highest numeric suffix already used for key_tag_series among existing Key Tag records.
@@ -152,6 +152,8 @@ def create_bulk_key_tags(number_of_key_tags, key_tag_series):
 		frappe.throw("Key Tag Series is required.")
 	if count <= 0:
 		frappe.throw("Number of Key Tags must be greater than 0.")
+	if not frappe.db.exists("Customer", customer):
+		frappe.throw(f"Customer '{customer}' not found.")
 
 	existing_tags = frappe.get_all(
 		"Key Tag",
@@ -190,6 +192,8 @@ def create_bulk_key_tags(number_of_key_tags, key_tag_series):
 			key_tag_doc = frappe.get_doc({
 				"doctype": "Key Tag",
 				"tag_number": tag_number,
+				"customer": customer,
+				"customer_key_tag": tag_number,
 				"status": "Available",
 				"current_ticket": None,
 			})
@@ -206,6 +210,7 @@ def create_bulk_key_tags(number_of_key_tags, key_tag_series):
 		"created": created,
 		"skipped": skipped,
 	}
+
 
 
 @frappe.whitelist(methods=["POST"])

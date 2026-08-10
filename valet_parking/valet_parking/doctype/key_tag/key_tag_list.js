@@ -1,5 +1,5 @@
 frappe.listview_settings["Key Tag"] = {
-	onload: function(listview) {
+	onload: function (listview) {
 		listview.page.add_inner_button(__("Bulk Key Creation"), () => {
 			let d = new frappe.ui.Dialog({
 				title: __("Bulk Key Creation"),
@@ -15,7 +15,14 @@ frappe.listview_settings["Key Tag"] = {
 						label: __("Key Tag Series"),
 						fieldtype: "Data",
 						reqd: 1,
-						description: __("Prefix used to generate tag numbers, e.g. 'AUTO' will generate AUTO-001, AUTO-002, etc.")
+						description: __("Prefix used to generate tag numbers, e.g. 'KNK' will generate KNK-001, KNK-002, etc.")
+					},
+					{
+						fieldname: "customer",
+						label: __("Customer"),
+						fieldtype: "Link",
+						options: "Customer",
+						description: __("Customer these key tags belong to.")
 					}
 				],
 				primary_action_label: __("Create Key Tags"),
@@ -24,7 +31,8 @@ frappe.listview_settings["Key Tag"] = {
 						method: "valet_parking.valet_parking.api.api.create_bulk_key_tags",
 						args: {
 							number_of_key_tags: values.number_of_key_tags,
-							key_tag_series: values.key_tag_series
+							key_tag_series: values.key_tag_series,
+							customer: values.customer
 						},
 						freeze: true,
 						freeze_message: __("Creating Key Tags..."),
