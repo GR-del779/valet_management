@@ -75,7 +75,7 @@ Retrieval Requested
 # Project Structure
 
 ```text
-valet_parking/
+valet_management/
 │
 ├── api/
 │   └── api.py
@@ -167,7 +167,7 @@ bench get-app https://github.com/GR-del779/valet-parking.git
 ## Install on Site
 
 ```bash
-bench --site your-site install-app valet_parking
+bench --site your-site install-app valet_management
 ```
 
 ## Run Migrations

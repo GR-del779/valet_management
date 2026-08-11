@@ -1,4 +1,4 @@
-# Valet Parking Management System (`valet_parking`)
+# Valet Parking Management System (`valet_management`)
 
 A comprehensive, multi-tenant, WhatsApp-integrated Valet Parking Management application built on top of the **Frappe Framework**.
 
@@ -87,8 +87,8 @@ erDiagram
 
 ## 🔧 Database Migration & Patches
 
-- `valet_parking.patches.backfill_organization_and_key_tag`: Backfills pre-existing Key Tags with `"Default Organization"` and sets `organization_key_tag`.
-- `valet_parking.patches.revert_key_tag_naming`: Restores stable `KT-XXX` primary keys using `frappe.rename_doc()` while logging updates to console.
+- `valet_management.patches.backfill_organization_and_key_tag`: Backfills pre-existing Key Tags with `"Default Organization"` and sets `organization_key_tag`.
+- `valet_management.patches.revert_key_tag_naming`: Restores stable `KT-XXX` primary keys using `frappe.rename_doc()` while logging updates to console.
 
 ---
 

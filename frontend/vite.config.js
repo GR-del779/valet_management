@@ -9,8 +9,8 @@ import frappeuiPlugin from "frappe-ui/vite";
 //                 common_site_config.json automatically.
 // jinjaBootData → injects a {% for key in boot %} script into the production
 //                 index.html so frappe's boot dict is available on window[].
-// buildConfig   → sets outDir to ../valet_parking/public/frontend, computes the
-//                 correct /assets/valet_parking/frontend/ base URL automatically,
+// buildConfig   → sets outDir to ../valet_management/public/frontend, computes the
+//                 correct /assets/valet_management/frontend/ base URL automatically,
 //                 and copies the finished index.html to www/valet.html so
 //                 Frappe's Jinja renderer picks it up for the /valet route.
 export default defineConfig({
@@ -20,7 +20,7 @@ export default defineConfig({
 			jinjaBootData: true,
 			lucideIcons: false, // keep using unplugin-icons / @iconify-json/lucide
 			buildConfig: {
-				indexHtmlPath: "../valet_parking/www/valet.html",
+				indexHtmlPath: "../valet_management/www/valet.html",
 				emptyOutDir: true,
 			},
 		}),

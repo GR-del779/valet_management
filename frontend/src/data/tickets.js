@@ -9,7 +9,7 @@ export const counts = reactive({
 });
 
 export const countsResource = createResource({
-	url: "valet_parking.valet_parking.api.api.get_dashboard_counts",
+	url: "valet_management.valet_management.api.api.get_dashboard_counts",
 	auto: false,
 	onSuccess(data) {
 		Object.assign(counts, data);
@@ -17,7 +17,7 @@ export const countsResource = createResource({
 });
 
 export const ticketsResource = createResource({
-	url: "valet_parking.valet_parking.api.api.get_tickets",
+	url: "valet_management.valet_management.api.api.get_tickets",
 	auto: false,
 	makeParams({ status, search } = {}) {
 		return { status, search };
@@ -25,7 +25,7 @@ export const ticketsResource = createResource({
 });
 
 export const updateStatusResource = createResource({
-	url: "valet_parking.valet_parking.api.api.update_ticket_status",
+	url: "valet_management.valet_management.api.api.update_ticket_status",
 });
 
 export function updateTicketStatus(ticketName, newStatus, extra = {}) {
@@ -54,7 +54,7 @@ export function pollDashboard(onNewRetrieval) {
 
 
 export const verifyPinResource = createResource({
-	url: "valet_parking.valet_parking.api.api.verify_pin_and_deliver",
+	url: "valet_management.valet_management.api.api.verify_pin_and_deliver",
 });
 
 export function verifyPinAndDeliver(ticketName, enteredPin) {
@@ -66,7 +66,7 @@ export function verifyPinAndDeliver(ticketName, enteredPin) {
 
 
 export const reparkResource = createResource({
-	url: "valet_parking.valet_parking.api.api.repark_ticket",
+	url: "valet_management.valet_management.api.api.repark_ticket",
 });
 
 export function reparkTicket(ticketName) {

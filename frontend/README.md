@@ -6,7 +6,7 @@ under `frontend/`, following the same structure Frappe CRM and Helpdesk use.
 
 ## One-time setup
 ```bash
-cd apps/valet_parking/frontend
+cd apps/valet_management/frontend
 yarn install    # or npm install
 ```
 
@@ -22,12 +22,12 @@ Visit http://valet.localhost:8080/valet.
 ```bash
 yarn build
 ```
-This outputs to `../valet_parking/public/frontend/assets/` (index.js, index.css).
+This outputs to `../valet_management/public/frontend/assets/` (index.js, index.css).
 Run this as part of your deploy step, before `bench build` / `bench migrate`.
 
 ## Files to add/replace in your existing app
 
-1. **Replace** `valet_parking/valet_parking/www/valet.html` with `www_valet.html`
+1. **Replace** `valet_management/valet_management/www/valet.html` with `www_valet.html`
    from this bundle (renamed to `valet.html`).
 
 2. **Add to `hooks.py`** (near the other commented-out sections):

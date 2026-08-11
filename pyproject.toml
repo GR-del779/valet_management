@@ -1,5 +1,5 @@
 [project]
-name = "valet_parking"
+name = "valet_management"
 authors = [
     { name = "Rajesh", email = "rajeshgadapa25@gmail.com"}
 ]
